@@ -3,6 +3,12 @@
   'use strict';
   var R = global.ZombieRules;
   var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif';
+  var PALETTES = [
+    { base: '#ff5d73', light: '#ffc0ca', dark: '#b92f4b', cloth: '#55202d', glow: 'rgba(255,93,115,.24)' },
+    { base: '#ffd34d', light: '#fff0a6', dark: '#bd8b16', cloth: '#5a4618', glow: 'rgba(255,211,77,.22)' },
+    { base: '#48a9ff', light: '#b7dcff', dark: '#2369bd', cloth: '#1e3a5c', glow: 'rgba(72,169,255,.24)' },
+    { base: '#53df8b', light: '#baf7d2', dark: '#238d55', cloth: '#1d4a34', glow: 'rgba(83,223,139,.22)' }
+  ];
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -59,7 +65,7 @@
     this.vignette = null;
     this.boardCache = null;
     this.boardCacheKey = '';
-    this.sprites = [];
+    this.gunKick = 0;
     this.particleCursor = 0;
     this.textCursor = 0;
     this.lastTimestamp = 0;
@@ -67,7 +73,6 @@
     this.fpsTime = 0;
     this.fps = 60;
     this.samples = [];
-    this.createSprites();
     this.resize();
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
@@ -129,71 +134,6 @@
   };
   Renderer.prototype.eventPoint = function (event) {
     return { x: this.xForCol(event.col == null ? this.aimCol : event.col), y: this.yForRow(event.row == null ? 5 : event.row) };
-  };
-
-  Renderer.prototype.createSprites = function () {
-    for (var c = 0; c < 4; c++) {
-      (function (colorIndex, palette) {
-        var head = makeSprite(64, 64, function (g) {
-          g.translate(32, 32);
-          g.fillStyle = palette.dark;
-          g.strokeStyle = '#160f24'; g.lineWidth = 3;
-          rr(g, -19, -22, 38, 42, 15); g.fill(); g.stroke();
-          g.fillStyle = palette.base;
-          rr(g, -17, -22, 34, 37, 13); g.fill();
-          // 不对称的发际线与补丁，强化原创纸偶轮廓。
-          g.beginPath(); g.moveTo(-16, -16); g.lineTo(-8, -25); g.lineTo(-2, -17);
-          g.lineTo(5, -24); g.lineTo(16, -15); g.closePath();
-          g.fillStyle = palette.dark; g.fill();
-          g.fillStyle = '#f8fbff';
-          circle(g, -8, -6, 6.5); g.fill(); circle(g, 9, -7, 7); g.fill();
-          g.fillStyle = '#24152d';
-          circle(g, -6.5, -5.5, 3); g.fill(); circle(g, 10.5, -6.5, 3.2); g.fill();
-          g.strokeStyle = '#3b1d36'; g.lineWidth = 2.5;
-          g.beginPath(); g.moveTo(-6, 9); g.quadraticCurveTo(1, 5, 9, 10); g.stroke();
-          g.fillStyle = '#fff4d8';
-          g.fillRect(-3, 8, 4, 4); g.fillRect(4, 8, 4, 4);
-          g.fillStyle = palette.light;
-          g.globalAlpha = 0.55; circle(g, -10, -15, 3); g.fill(); g.globalAlpha = 1;
-        });
-        var torso = makeSprite(56, 54, function (g) {
-          g.translate(28, 27);
-          g.fillStyle = '#1b1430'; g.strokeStyle = '#160f24'; g.lineWidth = 3;
-          rr(g, -18, -20, 36, 40, 12); g.fill(); g.stroke();
-          g.fillStyle = palette.dark;
-          rr(g, -16, -19, 32, 36, 10); g.fill();
-          g.fillStyle = 'rgba(10,7,22,.72)';
-          circle(g, 0, 4, 12); g.fill();
-          g.strokeStyle = palette.base; g.lineWidth = 2; g.stroke();
-          g.fillStyle = palette.light;
-          g.font = '900 17px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(R.SYMBOLS[colorIndex], 0, 5);
-          g.fillStyle = palette.light;
-          g.fillRect(-10, -15, 8, 3);
-        });
-        var arm = makeSprite(24, 46, function (g) {
-          g.translate(12, 8);
-          g.strokeStyle = '#170f25'; g.lineWidth = 11; g.lineCap = 'round';
-          g.beginPath(); g.moveTo(0, 0); g.lineTo(3, 25); g.stroke();
-          g.strokeStyle = palette.base; g.lineWidth = 7;
-          g.beginPath(); g.moveTo(0, 0); g.lineTo(3, 24); g.stroke();
-          g.fillStyle = '#b9c7d7'; circle(g, 3, 29, 5); g.fill();
-        });
-        var leg = makeSprite(26, 42, function (g) {
-          g.translate(13, 6);
-          g.strokeStyle = '#170f25'; g.lineWidth = 12; g.lineCap = 'round';
-          g.beginPath(); g.moveTo(0, 0); g.lineTo(-1, 23); g.stroke();
-          g.strokeStyle = palette.dark; g.lineWidth = 8;
-          g.beginPath(); g.moveTo(0, 0); g.lineTo(-1, 22); g.stroke();
-          g.fillStyle = '#201a31'; rr(g, -8, 23, 17, 8, 4); g.fill();
-        });
-        this.sprites[colorIndex] = { head: head, torso: torso, arm: arm, leg: leg };
-      }).call(this, c, {
-        base: R.COLOR_HEX[c],
-        light: ['#ffc0ca', '#fff0a6', '#b7dcff', '#baf7d2'][c],
-        dark: ['#b92f4b', '#bd8b16', '#2369bd', '#238d55'][c]
-      });
-    }
   };
 
   Renderer.prototype.buildBackground = function () {
@@ -374,7 +314,7 @@
 
   Renderer.prototype.comboBanner = function (kills, combo) {
     if (kills >= 2) {
-      this.banner = { text: '连击 ×' + Math.max(combo, kills), sub: kills >= 5 ? '漂亮的一大片！' : '同色清群', life: 0.95, maxLife: 0.95, color: '#8ff0ff' };
+      this.banner = { text: '连击 ×' + Math.max(combo, kills), sub: kills >= 5 ? '连续命中！' : '连续击杀', life: 0.95, maxLife: 0.95, color: '#8ff0ff' };
     }
   };
 
@@ -382,7 +322,8 @@
     var x = this.xForCol(col);
     var target = R.lowestAtColumn(this.state, col);
     var targetY = target ? this.yForRow(target.row) : this.layout.gridY - 20;
-    this.projectiles.push({ col, x, y: this.layout.slingY - 42, startY: this.layout.slingY - 42, targetY, t: 0, duration: shot.kind === 'split' ? 0.19 : 0.24, kind: shot.kind, color: shot.color, split: false });
+    this.gunKick = 1;
+    this.projectiles.push({ col, x, y: this.layout.slingY - 72, startY: this.layout.slingY - 72, targetY, t: 0, duration: shot.kind === 'split' ? 0.19 : 0.24, kind: shot.kind, color: shot.color, split: false });
   };
 
   Renderer.prototype.update = function (dt) {
@@ -391,6 +332,7 @@
     this.time += dt;
     this.shake = Math.max(0, this.shake - dt * 34);
     this.flash = Math.max(0, this.flash - dt * 1.8);
+    this.gunKick = Math.max(0, (this.gunKick || 0) - dt * 6);
     this.parallax = lerp(this.parallax, (this.aimCol - 3) * 3, dt * 2);
     if (this.banner) { this.banner.life -= dt; if (this.banner.life <= 0) this.banner = null; }
     if (this.state) {
@@ -497,7 +439,7 @@
     ctx.fillStyle = ring; ctx.fillRect(-220, -190, 440, 400);
     ctx.strokeStyle = 'rgba(168,133,255,.25)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 100, 170, 44, 0, 0, Math.PI * 2); ctx.stroke();
-    var positions = [[-112, 30, 0.9, 0], [0, -4, 1.16, 1], [112, 34, 0.88, 2], [-55, 88, 0.72, 3]];
+    var positions = [[-112, 30, 1.12, 0], [0, -4, 1.5, 1], [112, 34, 1.08, 2], [-55, 88, 0.9, 3]];
     for (var i = 0; i < positions.length; i++) {
       var p = positions[i];
       var bounce = Math.sin(t * 2 + i * 1.4) * 4;
@@ -535,7 +477,7 @@
       if (!v) return;
       var x = self.xForCol(z.col);
       var y = self.yForRow(v.row);
-      var scale = L.cell / 62;
+      var scale = L.cell / 58;
       var alpha = 1;
       if (v.row >= 7) scale *= 1.05;
       self.drawZombie(ctx, z, x, y, scale, alpha, v);
@@ -546,11 +488,11 @@
       var z = { id: 'dying' + event.id, color: event.color, kind: event.kind, seed: (event.id % 17) / 17, armor: 0, ice: 0 };
       var x = this.xForCol(event.col), y = this.yForRow(event.row);
       ctx.save(); ctx.globalAlpha = 1 - progress;
-      this.drawZombie(ctx, z, x, y - progress * 24, L.cell / 62 * (1 - progress * 0.35), 1, { row: 0, stagger: 0, hit: 1 });
+      this.drawZombie(ctx, z, x, y - progress * 24, L.cell / 58 * (1 - progress * 0.35), 1, { row: 0, stagger: 0, hit: 1 });
       ctx.restore();
     });
     this.drawProjectiles(ctx);
-    this.drawSling(ctx);
+    this.drawGun(ctx);
     if (danger) this.drawDangerOverlay(ctx);
   };
 
@@ -619,14 +561,16 @@
         rr(ctx, hx - L.cell / 2 + 3, hy - L.cell / 2 + 3, L.cell - 6, L.cell - 6, 13); ctx.stroke();
         ctx.fillStyle = R.COLOR_HEX[z.color] + '22'; ctx.fill();
       });
-      var count = preview.highlights.length;
-      var label = shot.kind === 'blast' ? '3×3 同色 ' + count : shot.kind === 'pierce' ? '贯穿同色 ' + count : '可消 ' + count;
-      ctx.font = '900 15px ' + FONT; ctx.textAlign = 'center';
-      var tw = ctx.measureText(label).width + 22;
-      var ly = Math.max(L.gridY + 4, (preview.target ? this.yForRow(preview.target.row) - L.cell * 0.8 : L.gridY + 4));
-      ctx.fillStyle = 'rgba(8,6,20,.88)'; rr(ctx, x - tw / 2, ly - 15, tw, 27, 10); ctx.fill();
-      ctx.strokeStyle = R.COLOR_HEX[shot.color]; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, ly - 1);
+      if (shot.kind !== 'normal') {
+        var count = preview.highlights.length;
+        var label = shot.kind === 'blast' ? '3×3 同色 ' + count : shot.kind === 'pierce' ? '贯穿同色 ' + count : '三路同色 ' + count;
+        ctx.font = '900 15px ' + FONT; ctx.textAlign = 'center';
+        var tw = ctx.measureText(label).width + 22;
+        var ly = Math.max(L.gridY + 4, (preview.target ? this.yForRow(preview.target.row) - L.cell * 1.25 : L.gridY + 4));
+        ctx.fillStyle = 'rgba(8,6,20,.88)'; rr(ctx, x - tw / 2, ly - 15, tw, 27, 10); ctx.fill();
+        ctx.strokeStyle = R.COLOR_HEX[shot.color]; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, ly - 1);
+      }
     } else if (preview.target) {
       var target = R.byId(this.state, preview.target.id);
       if (target) {
@@ -638,41 +582,109 @@
     ctx.restore();
   };
 
+  // 2D 骨骼：两段式四肢，由时间驱动的行走循环。
+  Renderer.prototype.limb = function (ctx, x, y, angle1, len1, angle2, len2, width, color) {
+    var kx = x + Math.sin(angle1) * len1;
+    var ky = y + Math.cos(angle1) * len1;
+    var fx = kx + Math.sin(angle2) * len2;
+    var fy = ky + Math.cos(angle2) * len2;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#160f24'; ctx.lineWidth = width + 3.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    return { x: fx, y: fy };
+  };
+
   Renderer.prototype.drawZombie = function (ctx, z, x, y, scale, alpha, v) {
-    var set = this.sprites[z.color] || this.sprites[0];
-    var walk = Math.sin(this.time * 4.6 + (z.seed || 0) * 6.28);
+    var palette = PALETTES[z.color] || PALETTES[0];
+    var seed = z.seed || 0;
     var frozen = z.ice > 0;
+    var phase = this.time * 4.0 + seed * 6.283;
+    var swing = frozen ? 0 : Math.sin(phase);
+    var bob = frozen ? 0 : Math.abs(swing) * 1.8;
     var stagger = v && v.stagger > 0 ? Math.sin((1 - v.stagger / 0.45) * Math.PI * 3) * 7 : 0;
-    var hit = v && v.hit > 0;
+    var tilt = v && v.stagger > 0 ? stagger * 0.014 : Math.sin(this.time * 1.8 + seed * 4) * 0.02;
     ctx.save();
     ctx.globalAlpha = alpha == null ? 1 : alpha;
-    ctx.translate(x + stagger, y + Math.abs(walk) * -1.5);
+    ctx.translate(x + stagger, y + 2 - bob);
     ctx.scale(scale, scale);
-    ctx.rotate(stagger * 0.012 + Math.sin(this.time * 2 + (z.seed || 0) * 4) * 0.018);
+    ctx.rotate(tilt);
     // 地面阴影。
-    ctx.fillStyle = 'rgba(0,0,0,.36)';
-    ctx.beginPath(); ctx.ellipse(0, 25, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
-    var legSwing = frozen ? 0 : walk * 0.32;
-    this.drawPart(ctx, set.leg, -13, 8, legSwing);
-    this.drawPart(ctx, set.leg, 12, 8, -legSwing);
-    this.drawPart(ctx, set.arm, -24, -10, -0.18 - (frozen ? 0 : walk * 0.16));
-    this.drawPart(ctx, set.arm, 20, -10, 0.18 + (frozen ? 0 : walk * 0.16));
-    this.drawPart(ctx, set.torso, -28, -17, 0);
-    this.drawPart(ctx, set.head, -32, -43, frozen ? 0 : Math.sin(this.time * 2.4 + z.seed) * 0.035);
+    ctx.fillStyle = 'rgba(0,0,0,.38)';
+    ctx.beginPath(); ctx.ellipse(0, 26, 21, 6, 0, 0, Math.PI * 2); ctx.fill();
+    // 颜色氛围光，让僵尸在深色棋盘上更醒目。
+    var glow = ctx.createRadialGradient(0, -8, 2, 0, -8, 38);
+    glow.addColorStop(0, palette.glow); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(-40, -50, 80, 86);
+
+    var legSwing = swing * 0.45;
+    // 远侧腿与手臂先画，形成前后层次。
+    this.limb(ctx, -6, 5, -legSwing, 12, -legSwing - Math.max(0, legSwing) * 0.45, 13, 7.5, palette.dark);
+    this.limb(ctx, -10, -13, 0.16 - swing * 0.16, 11, 0.5 - swing * 0.16, 9, 6, palette.dark);
+
+    // 躯干与破烂衣摆。
+    ctx.fillStyle = '#160f24';
+    rr(ctx, -15, -17, 30, 25, 10); ctx.fill();
+    ctx.fillStyle = palette.dark;
+    rr(ctx, -13, -16, 26, 22, 8); ctx.fill();
+    ctx.fillStyle = palette.cloth;
+    rr(ctx, -11, -14, 22, 17, 6); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-12, 4); ctx.lineTo(-9, 12); ctx.lineTo(-4, 5);
+    ctx.lineTo(0, 13); ctx.lineTo(4, 5); ctx.lineTo(9, 12); ctx.lineTo(12, 4);
+    ctx.closePath(); ctx.fillStyle = palette.dark; ctx.fill();
+
+    // 腹部颜色符号。
+    ctx.fillStyle = 'rgba(8,5,18,.8)';
+    circle(ctx, 0, -3, 9.5); ctx.fill();
+    ctx.strokeStyle = palette.base; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = palette.light;
+    ctx.font = '900 14px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(R.SYMBOLS[z.color], 0, -2);
+    ctx.fillStyle = '#211827'; ctx.fillRect(-12, 5, 24, 4);
+
+    // 近侧腿与手臂。
+    this.limb(ctx, 6, 5, legSwing, 12, legSwing - Math.max(0, -legSwing) * 0.45, 13, 8, palette.base);
+    var hand = this.limb(ctx, 10, -13, -0.08 + swing * 0.18, 11, -0.42 + swing * 0.18, 9, 6.5, palette.base);
+    ctx.fillStyle = palette.light; circle(ctx, hand.x, hand.y, 3.6); ctx.fill();
+
+    // 脖子与头。
+    ctx.fillStyle = palette.dark; ctx.fillRect(-4, -18, 8, 6);
+    ctx.save();
+    ctx.translate(0, -29);
+    ctx.rotate(frozen ? 0 : Math.sin(this.time * 2.2 + seed * 5) * 0.05);
+    ctx.fillStyle = '#160f24'; rr(ctx, -15, -14, 30, 26, 12); ctx.fill();
+    ctx.fillStyle = palette.dark; rr(ctx, -14, -13.5, 28, 24, 11); ctx.fill();
+    ctx.fillStyle = palette.base; rr(ctx, -12.5, -13, 25, 22, 9); ctx.fill();
+    // 不对称发际线与缝合线。
+    ctx.beginPath();
+    ctx.moveTo(-12, -8); ctx.lineTo(-7, -14); ctx.lineTo(-1, -9);
+    ctx.lineTo(5, -14); ctx.lineTo(12, -7); ctx.closePath();
+    ctx.fillStyle = palette.dark; ctx.fill();
+    ctx.strokeStyle = palette.dark; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(2, -13); ctx.lineTo(2, -8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1, -11); ctx.lineTo(5, -11); ctx.stroke();
+    // 眼睛与牙齿。
+    ctx.fillStyle = '#f8fbff';
+    circle(ctx, -6, -3.5, 4.8); ctx.fill();
+    circle(ctx, 6.4, -4, 5); ctx.fill();
+    ctx.fillStyle = '#24152d';
+    circle(ctx, -5, -3, 2.2); ctx.fill();
+    circle(ctx, 7.4, -3.5, 2.3); ctx.fill();
+    ctx.strokeStyle = '#3b1d36'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-5, 7); ctx.quadraticCurveTo(0, 4, 6, 8); ctx.stroke();
+    ctx.fillStyle = '#fff4d8'; ctx.fillRect(-3, 6, 3.4, 3.4); ctx.fillRect(2.4, 6, 3.4, 3.4);
+    ctx.restore();
+
     if (z.kind === 'bucket' && z.armor > 0) this.drawBucket(ctx);
     if (z.kind === 'bomb') this.drawFuse(ctx, z);
     if (z.ice > 0) this.drawIce(ctx);
     this.drawStatusBadge(ctx, z);
-    if (hit) {
-      ctx.globalAlpha = 0.35;
+    if (v && v.hit > 0) {
+      ctx.globalAlpha = 0.32;
       ctx.fillStyle = '#fff'; circle(ctx, 0, -10, 27); ctx.fill();
     }
-    ctx.restore();
-  };
-
-  Renderer.prototype.drawPart = function (ctx, part, x, y, rotation) {
-    ctx.save(); ctx.translate(x + part.w / 2, y + part.h / 2); ctx.rotate(rotation || 0);
-    ctx.drawImage(part.canvas, -part.w / 2, -part.h / 2, part.w, part.h);
     ctx.restore();
   };
   Renderer.prototype.drawBucket = function (ctx) {
@@ -715,64 +727,88 @@
     ctx.fillStyle = '#fff'; ctx.font = '900 10px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y + 0.5);
   };
 
-  Renderer.prototype.drawSling = function (ctx) {
+  Renderer.prototype.drawGun = function (ctx) {
     if (this.screen !== 'battle') return;
     var L = this.layout;
     var x = this.xForCol(this.aimCol), y = L.slingY;
     var shot = this.state && R.currentShot(this.state);
+    var color = shot ? R.COLOR_HEX[shot.color] : '#8f7bff';
+    var kick = this.gunKick || 0;
+    var used = this.state ? this.state.shotsUsed : 0;
+    var until = R.PUSH_EVERY - (used % R.PUSH_EVERY);
     ctx.save();
     // 底部定位轨道。
     ctx.strokeStyle = 'rgba(177,151,255,.16)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(40, y + 38); ctx.lineTo(this.W - 40, y + 38); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.font = '700 12px ' + FONT; ctx.textAlign = 'center';
-    ctx.fillText('左右拖动定位 · 松手垂直发射', this.W / 2, y + 62);
-    // 弹弓底座。
-    ctx.strokeStyle = '#2a1730'; ctx.lineWidth = 15; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y + 27); ctx.lineTo(x, y - 8); ctx.stroke();
-    ctx.strokeStyle = '#a46a54'; ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(x, y + 27); ctx.lineTo(x, y - 8); ctx.stroke();
-    ctx.strokeStyle = '#2a1730'; ctx.lineWidth = 12;
-    ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x - 19, y - 35); ctx.moveTo(x, y - 5); ctx.lineTo(x + 19, y - 35); ctx.stroke();
-    ctx.strokeStyle = '#c98a68'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x - 19, y - 35); ctx.moveTo(x, y - 5); ctx.lineTo(x + 19, y - 35); ctx.stroke();
-    if (shot && this.state.status === 'playing' && !this.projectiles.length) {
-      ctx.strokeStyle = 'rgba(255,224,180,.8)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x - 19, y - 35); ctx.lineTo(x, y - 30); ctx.lineTo(x + 19, y - 35); ctx.stroke();
-      this.drawBird(ctx, x, y - 31, 15, shot);
-    }
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.font = '700 12px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillText('左右拖动瞄准 · 松手射击', this.W / 2, y + 60);
+    ctx.font = '800 11px ' + FONT;
+    ctx.fillStyle = until === 1 ? '#ffcf72' : 'rgba(207,190,235,.85)';
+    ctx.fillText('每 ' + R.PUSH_EVERY + ' 发下压 1 格 · 再 ' + until + ' 发', this.W / 2, y + 78);
+
+    // 炮台底座与支架。
+    ctx.fillStyle = '#0f0a1e'; rr(ctx, x - 36, y + 16, 72, 22, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,130,255,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = '#2a1b3e'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 24, y + 26); ctx.lineTo(x - 32, y + 40);
+    ctx.moveTo(x + 24, y + 26); ctx.lineTo(x + 32, y + 40);
+    ctx.stroke();
+    ctx.fillStyle = '#2a1d3c'; circle(ctx, x, y + 14, 14); ctx.fill();
+    ctx.strokeStyle = color + 'aa'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // 垂直枪身，带后坐力位移。
+    var by = y + 6 - kick * 7;
+    var grad = ctx.createLinearGradient(x - 16, 0, x + 16, 0);
+    grad.addColorStop(0, '#241a32'); grad.addColorStop(0.5, '#5b4a74'); grad.addColorStop(1, '#1d1429');
+    ctx.fillStyle = grad; ctx.strokeStyle = '#0d0818'; ctx.lineWidth = 3;
+    rr(ctx, x - 14, by - 38, 28, 52, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color; ctx.globalAlpha = 0.9;
+    rr(ctx, x - 5, by - 26, 10, 26, 5); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#181122'; rr(ctx, x - 17, by - 48, 34, 14, 6); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = color; circle(ctx, x, by - 50, 4 + Math.sin(this.time * 9) * 1); ctx.fill();
     ctx.restore();
   };
 
-  Renderer.prototype.drawBird = function (ctx, x, y, r, shot) {
+  Renderer.prototype.drawBullet = function (ctx, x, y, r, shot) {
     var color = R.COLOR_HEX[shot.color];
     ctx.save(); ctx.translate(x, y);
+    // 尾焰。
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    ctx.beginPath(); ctx.ellipse(0, r * 1.5, r * 0.5, r * 1.4, 0, 0, Math.PI * 2); ctx.fill();
     if (shot.kind === 'blast') {
-      ctx.fillStyle = '#292436'; circle(ctx, 0, 0, r + 2); ctx.fill();
+      // 爆炸弹：小型榴弹。
+      ctx.fillStyle = '#2b2438'; circle(ctx, 0, 0, r + 2); ctx.fill();
       ctx.strokeStyle = '#ffb35c'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.strokeStyle = '#ffcf72'; ctx.beginPath(); ctx.moveTo(7, -12); ctx.quadraticCurveTo(16, -22, 11, -25); ctx.stroke();
-      ctx.fillStyle = '#ffb13d'; circle(ctx, 12, -25, 3.5 + Math.sin(this.time * 12)); ctx.fill();
+      ctx.fillStyle = color; circle(ctx, 0, 2, r * 0.55); ctx.fill();
+      ctx.strokeStyle = '#ffcf72'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(r * 0.4, -r); ctx.quadraticCurveTo(r * 1.3, -r * 1.7, r * 0.8, -r * 2.2); ctx.stroke();
+      ctx.fillStyle = '#ffb13d'; circle(ctx, r * 0.8, -r * 2.2, 2.6 + Math.sin(this.time * 12)); ctx.fill();
     } else if (shot.kind === 'pierce') {
-      ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, -r - 4); ctx.lineTo(r, r); ctx.lineTo(0, r * 0.55); ctx.lineTo(-r, r); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#e9f6ff'; ctx.lineWidth = 2; ctx.stroke();
-    } else if (shot.kind === 'split') {
-      ctx.fillStyle = '#d9f3ff'; ctx.beginPath(); ctx.moveTo(0, -r - 3); ctx.lineTo(r, r); ctx.lineTo(0, r * 0.5); ctx.lineTo(-r, r); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#58bfff'; ctx.lineWidth = 2; ctx.stroke();
+      // 穿透弹：细长钉。
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.moveTo(0, -r * 2.1); ctx.lineTo(r * 0.62, r); ctx.lineTo(0, r * 0.55); ctx.lineTo(-r * 0.62, r); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#e9f6ff'; ctx.lineWidth = 1.8; ctx.stroke();
     } else {
-      ctx.fillStyle = color; circle(ctx, 0, 0, r); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+      // 普通/分裂子弹：胶囊弹头。
+      var g = ctx.createLinearGradient(-r, 0, r, 0);
+      g.addColorStop(0, color); g.addColorStop(0.55, '#fff'); g.addColorStop(1, color);
+      ctx.fillStyle = g;
+      rr(ctx, -r * 0.62, -r * 1.5, r * 1.24, r * 3, r * 0.6); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#241a32';
+      ctx.font = '900 ' + Math.round(r) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(R.SYMBOLS[shot.color], 0, 1);
     }
-    ctx.fillStyle = '#fff'; circle(ctx, -4, -3, 4); ctx.fill(); circle(ctx, 5, -3, 4); ctx.fill();
-    ctx.fillStyle = '#21152c'; circle(ctx, -3, -3, 1.8); ctx.fill(); circle(ctx, 6, -3, 1.8); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '900 11px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (shot.kind === 'normal') ctx.fillText(R.SYMBOLS[shot.color], 0, 6);
     ctx.restore();
   };
 
   Renderer.prototype.drawProjectiles = function (ctx) {
     var self = this;
     this.projectiles.forEach(p => {
-      if (p.children) p.children.forEach(child => self.drawBird(ctx, child.x, child.y, 11, { color: p.color, kind: 'normal' }));
-      else this.drawBird(ctx, p.x, p.y, 14, { color: p.color, kind: p.kind });
+      if (p.children) p.children.forEach(child => self.drawBullet(ctx, child.x, child.y, 7, { color: p.color, kind: 'normal' }));
+      else this.drawBullet(ctx, p.x, p.y, 9, { color: p.color, kind: p.kind });
     });
   };
 
