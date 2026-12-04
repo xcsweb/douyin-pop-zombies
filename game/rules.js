@@ -8,6 +8,7 @@
   var COLS = 7;
   var ROWS = 8;
   var LINE_ROW = ROWS; // 第 8 格下缘的红线；进入线外第 9 个位置即败，无额外缓冲。
+  var PUSH_EVERY = 2; // 每 2 发僵尸下压 1 格，给玩家足够时间瞄准和击杀。
   var COLOR_KEYS = ['r', 'y', 'b', 'g'];
   var COLOR_NAMES = ['红', '黄', '蓝', '绿'];
   var SYMBOLS = ['●', '◆', '▲', '✚'];
@@ -35,8 +36,8 @@
       ]
     },
     {
-      name: '铁桶贯穿', subtitle: '穿透鸟 · 先破甲再消灭',
-      tip: '穿透鸟会沿当前列结算所有同色目标',
+      name: '铁桶贯穿', subtitle: '穿透弹 · 先破甲再消灭',
+      tip: '穿透弹会沿当前列结算所有同色目标',
       queue: ['pierce:r', 'r', 'y', 'y', 'r'],
       rows: [
         '.......', '.......', '.......',
@@ -55,8 +56,8 @@
       ]
     },
     {
-      name: '爆裂商圈', subtitle: '爆炸鸟 · 命中点 3×3',
-      tip: '爆炸鸟清除范围内同色，并破坏铁桶与冰壳',
+      name: '爆裂商圈', subtitle: '爆炸弹 · 命中点 3×3',
+      tip: '爆炸弹清除范围内同色，并破坏铁桶与冰壳',
       queue: ['blast:r', 'r', 'y', 'b'],
       rows: [
         '.......', '.......', '.......',
@@ -66,8 +67,8 @@
       ]
     },
     {
-      name: '一分为三', subtitle: '分裂鸟 · 左中右三路',
-      tip: '分裂鸟一次攻击三列，只消耗一发弹药',
+      name: '一分为三', subtitle: '分裂弹 · 左中右三路',
+      tip: '分裂弹一次攻击三列，只消耗一发弹药',
       queue: ['split:y', 'b', 'y', 'r'],
       rows: [
         '.......', '.......', '.......',
@@ -137,7 +138,7 @@
   function createCampaign() {
     return [
       {
-        name: '第一道防线', subtitle: '两波来袭 · 学会同色清群', tip: '左右拖动，松手向上发射；清空本波后会有下一波补给',
+        name: '第一道防线', subtitle: '两波来袭 · 一枪消灭一只', tip: '左右拖动瞄准，松手向上射击；每 2 发僵尸下压 1 格',
         waves: [
           campaignWave('第一波', ['r', 'r', 'r', 'r'], [['r', 1, 2, 2], ['r', 3, 2, 2], ['r', 5, 3, 1]]),
           campaignWave('第二波', ['r', 'r', 'r', 'r', 'r'], [['r', 0, 2, 1], ['r', 2, 2, 2], ['r', 4, 2, 1], ['r', 6, 3, 1]])
@@ -151,28 +152,28 @@
         ]
       },
       {
-        name: '铁桶贯穿', subtitle: '穿透鸟 · 先破甲再消灭', tip: '铁桶需要先破甲；穿透鸟可沿当前列攻击所有同色目标',
+        name: '铁桶贯穿', subtitle: '穿透弹 · 先破甲再消灭', tip: '铁桶需要先破甲；穿透弹可沿当前列攻击所有同色目标',
         waves: [
           campaignWave('第一波', ['pierce:r', 'r', 'y', 'y', 'b', 'g', 'r'], [['r', 3, 1, 2, 'bucket'], ['y', 1, 2, 2], ['y', 5, 2, 2], ['b', 0, 2, 1], ['g', 6, 2, 1]]),
           campaignWave('第二波', ['y', 'y', 'pierce:b', 'b', 'r', 'r', 'g'], [['y', 2, 1, 2, 'bucket'], ['b', 4, 2, 2], ['r', 0, 2, 1], ['r', 6, 2, 1], ['g', 3, 2, 1]])
         ]
       },
       {
-        name: '冰封小径', subtitle: '冰冻目标不下压 · 破冰后恢复', tip: '同色命中先破冰；冰冻和刚破冰的目标本回合都不下压',
+        name: '冰封小径', subtitle: '冰冻目标不下压 · 破冰后恢复', tip: '同色命中先破冰；被冻结和刚破冰的目标都会跳过下一次下压',
         waves: [
           campaignWave('第一波', ['b', 'b', 'r', 'r', 'y', 'g', 'b'], [['b', 3, 1, 2, 'frozen'], ['r', 1, 2, 2], ['r', 5, 2, 1], ['y', 0, 2, 1], ['g', 6, 2, 1]]),
           campaignWave('第二波', ['r', 'b', 'b', 'y', 'g', 'r', 'b'], [['b', 2, 1, 2, 'frozen'], ['r', 4, 2, 2], ['y', 0, 2, 1], ['g', 6, 2, 1], ['b', 3, 2, 1]])
         ]
       },
       {
-        name: '爆裂商圈', subtitle: '爆炸鸟 · 3×3 同色爆破', tip: '爆炸鸟清除范围内同色，并破坏铁桶与冰壳；异色仍只踉跄直接目标',
+        name: '爆裂商圈', subtitle: '爆炸弹 · 3×3 同色爆破', tip: '爆炸弹清除范围内同色，并破坏铁桶与冰壳；异色仍只踉跄直接目标',
         waves: [
           campaignWave('第一波', ['blast:r', 'r', 'y', 'b', 'g', 'r'], [['r', 3, 2, 2], ['y', 1, 2, 2], ['b', 5, 2, 1], ['g', 0, 2, 1], ['r', 6, 2, 1]]),
           campaignWave('第二波', ['y', 'blast:b', 'b', 'r', 'g', 'y'], [['b', 3, 2, 2], ['y', 1, 1, 2, 'bucket'], ['r', 5, 2, 1], ['g', 0, 2, 1], ['y', 6, 2, 1]])
         ]
       },
       {
-        name: '一分为三', subtitle: '三波推进 · 分裂鸟左中右', tip: '分裂鸟一次攻击三列，只消耗一发；利用它清理相邻三色',
+        name: '一分为三', subtitle: '三波推进 · 分裂弹左中右', tip: '分裂弹一次攻击三列，只消耗一发；利用它清理相邻三色',
         waves: [
           campaignWave('第一波', ['split:y', 'y', 'b', 'r', 'g', 'y'], [['y', 1, 2, 1], ['b', 3, 2, 2], ['r', 5, 2, 1], ['g', 0, 2, 1], ['y', 6, 2, 1]]),
           campaignWave('第二波', ['r', 'split:b', 'b', 'y', 'g', 'r'], [['r', 1, 2, 2], ['b', 3, 2, 1], ['y', 5, 2, 2], ['g', 0, 2, 1], ['r', 6, 2, 1]]),
@@ -213,8 +214,37 @@
       }
     ];
   }
+  // 一枪一个后，每波弹药必须覆盖该波所有僵尸的颜色需求：
+  // 普通/炸弹 1 发，铁桶/冰冻需要先破甲/破冰再击杀，共 2 发。
+  function requiredAmmoForWave(wave) {
+    var need = [0, 0, 0, 0];
+    (wave.zombies || []).forEach(function (z) {
+      var cost = z.kind === 'bucket' || z.kind === 'frozen' ? 2 : 1;
+      need[colorIndex(z.color)] += cost;
+    });
+    return need;
+  }
+  function ensureWaveAmmo(wave) {
+    var need = requiredAmmoForWave(wave);
+    var have = [0, 0, 0, 0];
+    (wave.queue || []).forEach(function (item) {
+      have[shotFromString(item).color]++;
+    });
+    for (var c = 0; c < 4; c++) {
+      for (var i = have[c]; i < need[c]; i++) wave.queue.push(COLOR_KEYS[c]);
+    }
+    // 额外留 1 发同色余量，保证满连击时仍有机会拿到三星。
+    var best = 0;
+    for (var k = 1; k < 4; k++) if (need[k] > need[best]) best = k;
+    wave.queue.push(COLOR_KEYS[best]);
+    return wave;
+  }
+
   // 上方旧单波数值仅保留作调整参考；正式关卡全部使用 CAMPAIGN_LEVELS。
   var CAMPAIGN_LEVELS = createCampaign();
+  CAMPAIGN_LEVELS.forEach(function (level) {
+    level.waves.forEach(ensureWaveAmmo);
+  });
   LEVELS = CAMPAIGN_LEVELS;
 
   // 按单元格词法解析，空格只用于可读性，不改变列数。
@@ -551,8 +581,16 @@
         highlights = aliveZombies(state).filter(function (z) {
           return Math.abs(z.row - target.row) <= 1 && Math.abs(z.col - target.col) <= 1 && z.color === shot.color;
         });
+      } else if (shot.kind === 'split') {
+        [-1, 0, 1].forEach(function (offset) {
+          var c = col + offset;
+          if (c < 0 || c >= COLS) return;
+          var splitTarget = lowestAtColumn(state, c);
+          if (splitTarget && splitTarget.color === shot.color) highlights.push(splitTarget);
+        });
       } else {
-        highlights = sameColorGroup(state, target);
+        // 一枪一个：只高亮当前列最靠近防线的那一只。
+        highlights = [target];
       }
     }
     return {
@@ -565,9 +603,9 @@
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
-  function stagger(z, events, ids) {
+  function stagger(z, events) {
     if (!z || !z.alive) return;
-    ids.add(z.id);
+    z.holdPush = 1; // 被异色命中的目标跳过下一次下压。
     emit(events, 'stagger', z, { text: '踉跄' });
   }
 
@@ -592,6 +630,7 @@
     }
     if (z.ice > 0) {
       z.ice = 0;
+      z.holdPush = 1; // 破冰当次不移动，并跳过下一次下压。
       emit(events, 'break-ice', z, { text: '破冰', frozen: false });
       return true;
     }
@@ -614,7 +653,7 @@
     }
   }
 
-  function directHit(state, target, shot, events, staggered, bombQueue) {
+  function directHit(state, target, shot, events, bombQueue) {
     if (!target || !target.alive) return;
     if (shot.kind === 'blast') {
       emit(events, 'blast', target, { row: target.row, col: target.col, radius: 1 });
@@ -634,7 +673,7 @@
         }
       });
       // 异色只有直接命中的那只踉跄，不清理周围异色群。
-      if (target.alive && target.color !== shot.color) stagger(target, events, staggered);
+      if (target.alive && target.color !== shot.color) stagger(target, events);
       return;
     }
     if (shot.kind === 'pierce') {
@@ -644,15 +683,14 @@
         if (z.color === shot.color) hitSameColor(state, z, events, bombQueue, 'pierce');
       });
       // 穿透不被异色阻挡；只有最初命中的异色目标踉跄并获得本次免疫。
-      if (target.alive && target.color !== shot.color) stagger(target, events, staggered);
+      if (target.alive && target.color !== shot.color) stagger(target, events);
       return;
     }
     if (target.color === shot.color) {
-      var group = sameColorGroup(state, target);
-      emit(events, 'same-hit', target, { groupSize: group.length });
-      group.forEach(function (z) { hitSameColor(state, z, events, bombQueue, 'same'); });
+      emit(events, 'same-hit', target, { groupSize: 1 });
+      hitSameColor(state, target, events, bombQueue, 'same');
     } else {
-      stagger(target, events, staggered);
+      stagger(target, events);
     }
   }
 
@@ -754,16 +792,17 @@
     applyGravity(state, events);
   }
 
-  function march(state, events, staggered, frozenAtStart) {
+  function march(state, events) {
     var survivors = aliveZombies(state);
     var crossed = null;
     survivors.forEach(function (z) {
-      if (staggered.has(z.id)) {
-        emit(events, 'stagger-hold', z, { text: '本回合不下压' });
+      if (z.holdPush) {
+        z.holdPush = 0;
+        emit(events, 'stagger-hold', z, { text: '本次不下压' });
         return;
       }
-      if (z.ice > 0 || frozenAtStart.has(z.id)) {
-        emit(events, 'freeze-hold', z, { text: z.ice > 0 ? '冰冻 · 不下压' : '破冰 · 本回合仍不下压' });
+      if (z.ice > 0) {
+        emit(events, 'freeze-hold', z, { text: '冰冻 · 不下压' });
         return;
       }
       var from = z.row;
@@ -780,7 +819,7 @@
     return true;
   }
 
-  function finishShot(state, events, staggered, frozenAtStart) {
+  function finishShot(state, events) {
     state.zombies = state.zombies.filter(function (z) { return z.alive; });
     if (!aliveZombies(state).length) {
       state.zombies = [];
@@ -806,8 +845,10 @@
       emit(events, 'line-loss', alreadyAtLine[0], { text: '踏入红线' });
       return;
     }
-    var canContinue = march(state, events, staggered, frozenAtStart);
-    if (!canContinue) return;
+    if (state.shotsUsed % PUSH_EVERY === 0) {
+      var canContinue = march(state, events);
+      if (!canContinue) return;
+    }
     if (state.shotIndex >= state.queue.length) {
       state.status = 'lost';
       state.lossReason = 'ammo';
@@ -823,9 +864,6 @@
     col = clamp(Math.round(col || 0), 0, COLS - 1);
     var shot = currentShot(state);
     var events = [];
-    var staggered = new Set();
-    var frozenAtStart = new Set();
-    state.zombies.forEach(function (z) { if (z.alive && z.ice > 0) frozenAtStart.add(z.id); });
     var bombQueue = [];
     var startKills = state.kills;
     state.shotIndex++;
@@ -842,20 +880,19 @@
         if (c < 0 || c >= COLS) return;
         var target = lowestAtColumn(state, c);
         emit(events, 'split-shot', target, { col: c, offset: offset });
-        directHit(state, target, shot, events, staggered, bombQueue);
+        directHit(state, target, shot, events, bombQueue);
         detonateBombs(state, events, bombQueue);
       });
     } else {
       var target = lowestAtColumn(state, col);
-      if (target) directHit(state, target, shot, events, staggered, bombQueue);
+      if (target) directHit(state, target, shot, events, bombQueue);
       else emit(events, 'miss', null, { col: col, text: '未命中' });
       detonateBombs(state, events, bombQueue);
     }
 
-    settleAfterHit(state, events, bombQueue);
     state.lastShotKills = state.kills - startKills;
     if (state.lastShotKills === 0) state.combo = 0;
-    finishShot(state, events, staggered, frozenAtStart);
+    finishShot(state, events);
     state.lastEvents = events;
     return {
       events: events,
@@ -941,6 +978,7 @@
     COLS: COLS,
     ROWS: ROWS,
     LINE_ROW: LINE_ROW,
+    PUSH_EVERY: PUSH_EVERY,
     COLOR_KEYS: COLOR_KEYS,
     COLOR_NAMES: COLOR_NAMES,
     SYMBOLS: SYMBOLS,
