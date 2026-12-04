@@ -5,12 +5,15 @@ window.ZOMBIE_SOLUTIONS = {
       [
         1,
         3,
-        5
+        5,
+        1,
+        3
       ],
       [
         2,
         6,
         0,
+        2,
         4
       ]
     ],
@@ -18,25 +21,28 @@ window.ZOMBIE_SOLUTIONS = {
       1,
       3,
       5,
+      1,
+      3,
       2,
       6,
       0,
+      2,
       4
     ],
     "stars": 3,
     "remaining": 2,
     "maxCombo": 10,
-    "shots": 7,
+    "shots": 10,
     "score": 1550,
     "perWave": [
       {
         "wave": 1,
-        "shots": 3,
+        "shots": 5,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 4,
+        "shots": 5,
         "status": "won"
       }
     ]
@@ -44,46 +50,58 @@ window.ZOMBIE_SOLUTIONS = {
   "1": {
     "waves": [
       [
-        0,
         2,
+        6,
         3,
         5,
+        0,
+        2,
+        0,
+        3,
         6
       ],
       [
         0,
-        6,
         1,
         3,
+        5,
+        6,
+        1,
         5
       ]
     ],
     "cols": [
+      2,
+      6,
+      3,
+      5,
       0,
       2,
+      0,
+      3,
+      6,
+      0,
+      1,
       3,
       5,
       6,
-      0,
-      6,
       1,
-      3,
       5
     ],
     "stars": 3,
-    "remaining": 2,
+    "remaining": 1,
     "maxCombo": 14,
-    "shots": 10,
+    "shots": 16,
     "score": 2450,
     "perWave": [
       {
         "wave": 1,
-        "shots": 5,
+        "shots": 9,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 5,
+        "shots": 7,
         "status": "won"
       }
     ]
@@ -92,48 +110,56 @@ window.ZOMBIE_SOLUTIONS = {
     "waves": [
       [
         3,
-        3,
         1,
+        3,
         5,
         0,
-        6
+        6,
+        3,
+        1,
+        1,
+        5
       ],
       [
-        0,
         2,
         2,
         4,
-        3,
+        2,
+        0,
         6,
         3,
-        3
+        2
       ]
     ],
     "cols": [
       3,
-      3,
       1,
+      3,
       5,
       0,
       6,
-      0,
+      3,
+      1,
+      1,
+      5,
       2,
       2,
       4,
-      3,
+      2,
+      0,
       6,
       3,
-      3
+      2
     ],
-    "stars": 2,
-    "remaining": 0,
-    "maxCombo": 13,
-    "shots": 14,
-    "score": 2430,
+    "stars": 3,
+    "remaining": 1,
+    "maxCombo": 7,
+    "shots": 18,
+    "score": 1950,
     "perWave": [
       {
         "wave": 1,
-        "shots": 6,
+        "shots": 10,
         "status": "wave-clear"
       },
       {
@@ -148,48 +174,58 @@ window.ZOMBIE_SOLUTIONS = {
       [
         3,
         3,
+        3,
         1,
-        5,
         0,
-        6
+        6,
+        3,
+        1,
+        5
       ],
       [
+        4,
+        3,
         2,
+        0,
+        6,
         4,
         2,
-        6,
-        0,
-        6
+        2
       ]
     ],
     "cols": [
       3,
       3,
+      3,
+      1,
+      0,
+      6,
+      3,
       1,
       5,
+      4,
+      3,
+      2,
       0,
       6,
-      2,
       4,
       2,
-      6,
-      0,
-      6
+      2
     ],
     "stars": 3,
-    "remaining": 2,
+    "remaining": 1,
     "maxCombo": 12,
-    "shots": 12,
-    "score": 2210,
+    "shots": 17,
+    "score": 2200,
     "perWave": [
       {
         "wave": 1,
-        "shots": 6,
+        "shots": 9,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 6,
+        "shots": 8,
         "status": "won"
       }
     ]
@@ -202,14 +238,18 @@ window.ZOMBIE_SOLUTIONS = {
         1,
         5,
         0,
+        3,
+        1,
         6
       ],
       [
         6,
-        1,
         3,
+        1,
         5,
         0,
+        1,
+        1,
         1
       ]
     ],
@@ -219,28 +259,32 @@ window.ZOMBIE_SOLUTIONS = {
       1,
       5,
       0,
-      6,
-      6,
-      1,
       3,
+      1,
+      6,
+      6,
+      3,
+      1,
       5,
       0,
+      1,
+      1,
       1
     ],
-    "stars": 2,
-    "remaining": 0,
-    "maxCombo": 8,
-    "shots": 12,
-    "score": 1970,
+    "stars": 3,
+    "remaining": 1,
+    "maxCombo": 10,
+    "shots": 16,
+    "score": 2020,
     "perWave": [
       {
         "wave": 1,
-        "shots": 6,
+        "shots": 8,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 6,
+        "shots": 8,
         "status": "won"
       }
     ]
@@ -248,69 +292,81 @@ window.ZOMBIE_SOLUTIONS = {
   "5": {
     "waves": [
       [
+        4,
         0,
-        6,
         3,
         5,
-        0
+        0,
+        1,
+        3,
+        6
       ],
       [
-        5,
-        1,
-        2,
-        6,
-        6,
         0,
+        5,
+        3,
+        5,
+        0,
+        1,
+        1,
+        5,
         6
       ],
       [
         1,
         3,
-        5,
-        6,
+        4,
+        3,
         0,
-        6
+        6,
+        3
       ]
     ],
     "cols": [
+      4,
       0,
-      6,
       3,
       5,
       0,
-      5,
       1,
-      2,
-      6,
+      3,
       6,
       0,
+      5,
+      3,
+      5,
+      0,
+      1,
+      1,
+      5,
       6,
       1,
       3,
-      5,
-      6,
+      4,
+      3,
       0,
-      6
+      6,
+      3
     ],
-    "stars": 2,
-    "remaining": 0,
-    "maxCombo": 11,
-    "shots": 18,
-    "score": 2800,
+    "stars": 3,
+    "remaining": 1,
+    "maxCombo": 10,
+    "shots": 24,
+    "score": 2720,
     "perWave": [
       {
         "wave": 1,
-        "shots": 5,
+        "shots": 8,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 7,
+        "shots": 9,
         "status": "wave-clear"
       },
       {
         "wave": 3,
-        "shots": 6,
+        "shots": 7,
         "status": "won"
       }
     ]
@@ -325,13 +381,16 @@ window.ZOMBIE_SOLUTIONS = {
         3
       ],
       [
-        2,
+        3,
+        3,
         6,
         4,
-        2,
+        3,
         0,
         3,
-        2
+        2,
+        4,
+        4
       ],
       [
         3,
@@ -346,22 +405,25 @@ window.ZOMBIE_SOLUTIONS = {
       4,
       0,
       3,
-      2,
+      3,
+      3,
       6,
       4,
-      2,
+      3,
       0,
       3,
       2,
+      4,
+      4,
       3,
       6,
       0,
       0
     ],
     "stars": 3,
-    "remaining": 2,
+    "remaining": 4,
     "maxCombo": 10,
-    "shots": 16,
+    "shots": 19,
     "score": 2580,
     "perWave": [
       {
@@ -371,7 +433,7 @@ window.ZOMBIE_SOLUTIONS = {
       },
       {
         "wave": 2,
-        "shots": 7,
+        "shots": 10,
         "status": "wave-clear"
       },
       {
@@ -384,67 +446,81 @@ window.ZOMBIE_SOLUTIONS = {
   "7": {
     "waves": [
       [
+        2,
         6,
-        0,
         3,
         5,
         0,
-        2
+        2,
+        0,
+        3,
+        6
       ],
       [
         0,
         1,
         3,
         5,
-        6
+        6,
+        1,
+        0,
+        5
       ],
       [
-        5,
         0,
         2,
         3,
+        5,
         6,
-        6
+        2,
+        5
       ]
     ],
     "cols": [
+      2,
       6,
-      0,
       3,
       5,
       0,
       2,
+      0,
+      3,
+      6,
       0,
       1,
       3,
       5,
       6,
+      1,
+      0,
       5,
       0,
       2,
       3,
+      5,
       6,
-      6
+      2,
+      5
     ],
     "stars": 3,
     "remaining": 1,
-    "maxCombo": 19,
-    "shots": 17,
-    "score": 4020,
+    "maxCombo": 13,
+    "shots": 24,
+    "score": 3370,
     "perWave": [
       {
         "wave": 1,
-        "shots": 6,
+        "shots": 9,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 5,
+        "shots": 8,
         "status": "wave-clear"
       },
       {
         "wave": 3,
-        "shots": 6,
+        "shots": 7,
         "status": "won"
       }
     ]
@@ -454,11 +530,13 @@ window.ZOMBIE_SOLUTIONS = {
       [
         3,
         3,
-        5,
         1,
+        3,
         1,
         2,
-        5
+        5,
+        3,
+        1
       ],
       [
         4,
@@ -469,9 +547,14 @@ window.ZOMBIE_SOLUTIONS = {
       [
         0,
         5,
-        3,
+        1,
         1,
         3,
+        0,
+        0,
+        0,
+        3,
+        0,
         3,
         3
       ]
@@ -479,32 +562,39 @@ window.ZOMBIE_SOLUTIONS = {
     "cols": [
       3,
       3,
-      5,
       1,
+      3,
       1,
       2,
       5,
+      3,
+      1,
       4,
       4,
       1,
       3,
       0,
       5,
-      3,
+      1,
       1,
       3,
+      0,
+      0,
+      0,
+      3,
+      0,
       3,
       3
     ],
     "stars": 3,
     "remaining": 2,
-    "maxCombo": 16,
-    "shots": 18,
-    "score": 3300,
+    "maxCombo": 17,
+    "shots": 25,
+    "score": 3450,
     "perWave": [
       {
         "wave": 1,
-        "shots": 7,
+        "shots": 9,
         "status": "wave-clear"
       },
       {
@@ -514,7 +604,7 @@ window.ZOMBIE_SOLUTIONS = {
       },
       {
         "wave": 3,
-        "shots": 7,
+        "shots": 12,
         "status": "won"
       }
     ]
@@ -522,19 +612,24 @@ window.ZOMBIE_SOLUTIONS = {
   "9": {
     "waves": [
       [
-        3,
+        4,
         6,
         5,
         0,
-        4
+        4,
+        2,
+        5,
+        2
       ],
       [
-        6,
         0,
         3,
+        0,
         1,
         5,
         0,
+        3,
+        6,
         3
       ],
       [
@@ -542,49 +637,58 @@ window.ZOMBIE_SOLUTIONS = {
         3,
         1,
         5,
+        5,
         3,
-        3
+        3,
+        5
       ]
     ],
     "cols": [
-      3,
+      4,
       6,
       5,
       0,
       4,
-      6,
+      2,
+      5,
+      2,
       0,
       3,
+      0,
       1,
       5,
       0,
       3,
       6,
       3,
+      6,
+      3,
       1,
       5,
+      5,
       3,
-      3
+      3,
+      5
     ],
-    "stars": 2,
-    "remaining": 0,
+    "stars": 3,
+    "remaining": 1,
     "maxCombo": 12,
-    "shots": 18,
-    "score": 3250,
+    "shots": 25,
+    "score": 3190,
     "perWave": [
       {
         "wave": 1,
-        "shots": 5,
+        "shots": 8,
         "status": "wave-clear"
       },
       {
         "wave": 2,
-        "shots": 7,
+        "shots": 9,
         "status": "wave-clear"
       },
       {
         "wave": 3,
-        "shots": 6,
+        "shots": 8,
         "status": "won"
       }
     ]
