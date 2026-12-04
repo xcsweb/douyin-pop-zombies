@@ -58,10 +58,10 @@
   function starsText(n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
   function shotName(shot) {
     if (!shot) return '—';
-    if (shot.kind === 'pierce') return '穿透鸟';
-    if (shot.kind === 'blast') return '爆炸鸟';
-    if (shot.kind === 'split') return '分裂鸟';
-    return R.COLOR_NAMES[shot.color] + '色弹丸';
+    if (shot.kind === 'pierce') return '穿透弹';
+    if (shot.kind === 'blast') return '爆炸弹';
+    if (shot.kind === 'split') return '分裂弹';
+    return R.COLOR_NAMES[shot.color] + '色子弹';
   }
   function shotIcon(shot) {
     if (!shot) return '';
@@ -109,7 +109,7 @@
     var safe = renderer.safe || { top: 0, bottom: 0 };
     $('stage').style.setProperty('--safe-top', safe.top + 'px');
     $('stage').style.setProperty('--safe-bottom', safe.bottom + 'px');
-    // 顶部 HUD 与棋盘随安全区下移，底部弹弓避开 Home 指示条。
+    // 顶部 HUD 与棋盘随安全区下移，底部枪械避开 Home 指示条。
     L.gridY = 146 + safe.top;
     L.boardY = L.gridY - 16;
     L.lineY = L.gridY + L.cell * R.ROWS;
@@ -247,7 +247,7 @@
       currentEl.innerHTML = '<div class="current-bird empty">—</div><div><b>弹尽</b><small>等待结算</small></div>';
     } else {
       currentEl.innerHTML = '<div class="current-bird" style="--bird:' + R.COLOR_HEX[current.color] + '">' + shotIcon(current) + '</div>' +
-        '<div class="current-copy"><span>当前弹丸</span><b>' + shotName(current) + '</b><small>' + (current.kind === 'normal' ? '同色清群 · 异色踉跄' : current.kind === 'pierce' ? '贯穿当前列' : current.kind === 'blast' ? '3×3 范围' : '左 / 中 / 右') + '</small></div>';
+        '<div class="current-copy"><span>当前子弹</span><b>' + shotName(current) + '</b><small>' + (current.kind === 'normal' ? '同色击杀 · 异色踉跄' : current.kind === 'pierce' ? '贯穿当前列' : current.kind === 'blast' ? '3×3 范围' : '左 / 中 / 右') + '</small></div>';
     }
     $('queue-next').innerHTML = upcoming.map(function (shot, i) {
       return '<div class="next-shot' + (i === 0 ? ' first' : '') + '" style="--bird:' + R.COLOR_HEX[shot.color] + '" title="' + shotName(shot) + '">' +
@@ -382,7 +382,7 @@
     $('result-card').classList.add('lose');
     $('win-content').classList.add('hidden');
     $('lose-content').classList.remove('hidden');
-    $('lose-reason').textContent = state.lossReason === 'line' ? '有僵尸越过了红线。下次优先处理最逼近防线的目标。' : '弹药用尽，场上仍有僵尸。利用同色连通群和炸弹扩大清除范围。';
+    $('lose-reason').textContent = state.lossReason === 'line' ? '有僵尸越过了红线。每 2 发下压 1 格，下次优先处理最逼近防线的目标。' : '弹药用尽，场上仍有僵尸。优先用同色子弹击杀，异色只会让目标踉跄。';
     var canRevive = !state.reviveUsed;
     $('btn-revive').classList.toggle('hidden', !canRevive);
     $('revive-note').textContent = canRevive ? '演示复活 / 免费：弹药 +3，非冰冻僵尸后退 2 格；每关限一次。未接入真实广告。' : '本关演示复活已使用，请重试或选关。';
@@ -552,7 +552,7 @@
       g.fillStyle = '#fff'; g.font = '900 24px "Microsoft YaHei",sans-serif'; g.fillText(R.SYMBOLS[z], x, y + 38);
     }
     g.font = '700 18px "Microsoft YaHei",sans-serif'; g.fillStyle = '#a99ac8';
-    g.fillText('左右拖动定位 · 松手向上发射', 270, 858);
+    g.fillText('左右拖动瞄准 · 松手射击', 270, 858);
     g.fillText('h5 战绩卡 · 真实游戏画面生成', 270, 894);
     var dataUrl = c.toDataURL('image/png');
     return {
